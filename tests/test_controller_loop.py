@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scratch                            # noqa: E402
 
 from argus import battery                      # noqa: E402
+from argus import cpu_info                     # noqa: E402
 from argus import controller as C              # noqa: E402
 from argus import game_handling                            # noqa: E402
 from argus import display                      # noqa: E402
@@ -23,6 +24,7 @@ from argus import nvservice                    # noqa: E402
 from argus.hp_bios import LEVEL_MAX   # noqa: E402
 
 CURVE = [[45, 2000], [55, 2800], [65, 3600], [75, 4500], [85, 5500]]
+BASE_MHZ = 3800     # the processor these tests describe, whatever the PC running them has
 
 
 class Bios:
@@ -113,6 +115,8 @@ class LoopHarness:
         self.saved = (C.HpBios, C.FastSensors, C.TICK_S, game_handling.GAME_END_GRACE_S, display.on_battery,
                       display.internal_display, drr.state, drr.set_dynamic, nvservice.NvidiaServiceManager,
                       battery.BatteryInfo)
+        self.saved_base, cpu_info.base_mhz = cpu_info.base_mhz, lambda: BASE_MHZ
+        self.c = None
         self.bios = Bios()
         Sensors.temp, Sensors.gpu, Sensors.ppt, Sensors.stale = 50.0, None, 20.0, False
         C.HpBios = lambda: self.bios
@@ -128,6 +132,9 @@ class LoopHarness:
         self.found = None
 
     def tearDown(self):
+        if self.c is not None and self.c.is_alive():    # a failed test never reached stop()
+            self.c.stop(timeout=5)
+        cpu_info.base_mhz = self.saved_base
         (C.HpBios, C.FastSensors, C.TICK_S, game_handling.GAME_END_GRACE_S, display.on_battery, display.internal_display,
          drr.state, drr.set_dynamic, nvservice.NvidiaServiceManager, battery.BatteryInfo) = self.saved
 
