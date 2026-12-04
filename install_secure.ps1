@@ -122,7 +122,7 @@ function Copy-Tree([string]$from, [string]$to, [string[]]$robocopyArgs) {
     if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE) copying $from. $untouched" }
 }
 # The app: code and icon only (not tests, git data, session history, scratch files).
-Copy-Tree $src $appNext @('/XD', '.git', '.github', 'tests', '__pycache__', 'sessions', 'archive', 'backups', '.claude',
+Copy-Tree $src $appNext @('/XD', '.git', '.github', 'docs', 'tests', '__pycache__', 'sessions', 'archive', 'backups', '.claude',
                           '/XF', '*.pyc', '*.jsonl', '*.log', 'cpu_cap_results.txt', 'export_public.py', '.gitignore', '*.md')
 # (A copy of this installer is not needed in the install, but harmless.)
 # Python: your install, as a private copy that only admins can change.

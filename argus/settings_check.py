@@ -86,6 +86,8 @@ def upgrade(on_disk, s):
     if isinstance(on_disk, dict) and "afterburner_base" not in on_disk:
         s["afterburner_base"] = "Profile4"
         s["folders_notice"] = True
+    if isinstance(on_disk, dict) and "welcome_done" not in on_disk:
+        s["welcome_done"] = True                # already set up: the first-run window is for new installs
     return s
 
 

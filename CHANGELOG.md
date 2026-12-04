@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- A short setup on first start: what Argus found, a fan style and a few everyday options. Settings has **Run setup again**
+- The line under each temperature dial no longer runs into the ring, and a curve point no longer covers the fan chart's label
+- The readme has pictures, and the tests run on GitHub for every change
+
 ## 0.2.0
 
 - Settings has a **Copy diagnostics** button: a summary for GitHub issues, without your names or folders

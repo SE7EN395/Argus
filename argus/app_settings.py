@@ -63,6 +63,7 @@ DEFAULTS = {
     "overlay_enabled": True,
     "overlay_corner": "Top left",
     "unverified_ok": "",       # board id of an untested Victus the user allowed Argus to control
+    "welcome_done": False,     # the first-run setup was finished or skipped
     "settings_version": 1,
 }
 MODE_LABELS = {MODE_BIOS: "HP Default", MODE_AUTO: "Auto", MODE_MANUAL: "Manual", MODE_TARGET: "Target"}

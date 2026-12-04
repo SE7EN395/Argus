@@ -262,7 +262,7 @@ class RingGauge(PilCanvas):
         if self.sub:
             f = font(11 * s)
             sw = d.textlength(self.sub, font=f)
-            d.text((cx - sw / 2, cy + 22 * s), self.sub, font=f, fill=MUTED)
+            d.text((cx - sw / 2, cy + 40 * s), self.sub, font=f, fill=MUTED)    # below the two ends of the arc
 
 
 # ---- fan tile ----------------------------------------------------------------
@@ -631,6 +631,7 @@ class CurveEditor(PilCanvas):
         d.line(line, fill=hex_rgb(ACCENT), width=3 * s, joint="curve")
 
         # live marker
+        tip = None
         if self.live_temp is not None:
             t = max(self.T_LO, min(self.T_HI, self.live_temp))
             x = P(t, 0)[0]
@@ -645,9 +646,7 @@ class CurveEditor(PilCanvas):
                 tw = d.textlength(label, font=f)
                 lx = min(px + 10 * s, r - tw - 8 * s)
                 ly = max(top, py - 26 * s)
-                d.rounded_rectangle((lx - 6 * s, ly - 2 * s, lx + tw + 6 * s, ly + 18 * s), radius=6 * s,
-                                    fill=hex_rgb(SURFACE_2))
-                d.text((lx, ly), label, font=f, fill=TEXT)
+                tip = (lx, ly, tw, f, label)
 
         for i, (t, rpm) in enumerate(self.points):
             x, y = P(t, rpm)
@@ -661,6 +660,12 @@ class CurveEditor(PilCanvas):
                 tw = d.textlength(label, font=f)
                 lx = max(l, min(x - tw / 2, r - tw))
                 d.text((lx, max(2 * s, y - 24 * s)), label, font=f, fill=TEXT)
+
+        if tip:                                     # last, so that no curve point is drawn over it
+            lx, ly, tw, f, label = tip
+            d.rounded_rectangle((lx - 6 * s, ly - 2 * s, lx + tw + 6 * s, ly + 18 * s), radius=6 * s,
+                                fill=hex_rgb(SURFACE_2))
+            d.text((lx, ly), label, font=f, fill=TEXT)
 
 
 # ---- small CTk helpers -------------------------------------------------------

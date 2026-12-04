@@ -4,6 +4,10 @@ Fan and temperature control for HP Victus laptops.
 
 **Early version.** It has been tested on one laptop. Please read the warning below before installing it.
 
+![The Argus window: temperatures, fan speeds and the fan curve](docs/fans.png)
+
+*Pictures show made-up readings.*
+
 ## Features
 
 - Automatic, target-temperature or manual fan control
@@ -12,6 +16,7 @@ Fan and temperature control for HP Victus laptops.
 - Game profiles: Argus starts a game from a safe preset and suggests changes from how your laptop performed
 - Finds games from the common launchers and from folders you choose
 - An FPS overlay
+- A short setup on first start
 
 ## Supported laptops
 
@@ -43,6 +48,11 @@ Windows asks for administrator approval. Argus is copied to `C:\Program Files\Ar
 logon, and appears in the system tray and the Start menu.
 
 If the installer cannot find Python, add `-PythonDir "<the folder that holds pythonw.exe>"` to the second command.
+
+On first start Argus shows what it found and asks a few everyday options. On a tested model it also asks for a
+fan style. You can skip the setup, or open it again with **Settings > Run setup again**.
+
+![The fan style page of the first-start setup](docs/setup.png)
 
 ## Update
 

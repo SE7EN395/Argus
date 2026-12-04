@@ -98,6 +98,8 @@ class App(FansTab, GameTab, ProfilesTab, GpuTab, BatteryTab, HistoryTab, Setting
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         if "--minimized" in sys.argv and self.tray:
             self.withdraw()
+        if not self.settings["welcome_done"]:
+            self.after(1500, self.open_welcome)     # shows the window too: the installer starts Argus minimised
         threading.Thread(target=self._wait_show_requests, daemon=True).start()
         threading.Thread(target=self._detect_hardware, name="hw-detect", daemon=True).start()
         self._poll_job = self.after(400, self._poll)

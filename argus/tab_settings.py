@@ -5,6 +5,7 @@ import customtkinter as ctk
 from argus import diagnostics
 from argus import system_tools
 from argus import ui_widgets as ui
+from argus import welcome
 from argus.app_paths import DATA_DIR, LOG_PATH
 from argus.app_settings import save_settings
 from argus.control_constants import MODE_BIOS
@@ -84,6 +85,12 @@ class SettingsTab:
                      wraplength=330).pack(fill="x")
         ui.ghost_button(rest, "Restore", self.on_restore_all, width=80).pack(side="right", padx=(8, 0))
         ui.divider(body).pack(fill="x", pady=6)
+        again = ctk.CTkFrame(body, fg_color="transparent")
+        again.pack(fill="x")
+        ctk.CTkLabel(again, text="Setup", font=("Segoe UI Semibold", 13), text_color=TEXT,
+                     anchor="w").pack(side="left", fill="x", expand=True)
+        ui.ghost_button(again, "Run setup again", self.open_welcome, width=130).pack(side="right", padx=(8, 0))
+        ui.divider(body).pack(fill="x", pady=6)
         diag = ctk.CTkFrame(body, fg_color="transparent")
         diag.pack(fill="x")
         txt2 = ctk.CTkFrame(diag, fg_color="transparent")
@@ -129,6 +136,20 @@ class SettingsTab:
     def on_batt_hz_cb(self):
         self.settings["battery_refresh"] = bool(self.batt_hz_cb.get())
         self.ctrl.send("battery_refresh", self.settings["battery_refresh"])
+        save_settings(self.settings)
+
+    def open_welcome(self):
+        self.show_window()
+        win = getattr(self, "_welcome", None)
+        if win is not None and win.winfo_exists():
+            win.lift()
+            win.focus_force()
+            return
+        self._welcome = welcome.WelcomeWindow(self)
+
+    def finish_welcome(self):
+        if not self.settings.get("welcome_done"):
+            self.settings["welcome_done"] = True
         save_settings(self.settings)
 
     def on_copy_diagnostics(self):
