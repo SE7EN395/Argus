@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+sessions/
+archive/
+tools/backups/
+tools/afterburner_backup_*.cfg
+backups/
+tools/*.jsonl
+tools/*.log
+tools/cpu_cap_results.txt

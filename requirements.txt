@@ -1,0 +1,6 @@
+customtkinter>=6.0
+nvidia-ml-py>=13
+pillow
+psutil
+pystray
+pywin32
