@@ -1,0 +1,1 @@
+@if not exist "%~dp0update.ps1" (echo Extract the whole ZIP first, then run Install.cmd from the extracted folder. & pause) else (powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0update.ps1" || pause)

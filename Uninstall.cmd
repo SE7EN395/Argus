@@ -1,0 +1,1 @@
+@if not exist "%~dp0uninstall.ps1" (echo Extract the whole ZIP first, then run Uninstall.cmd from the extracted folder. & pause) else (powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1" || pause)

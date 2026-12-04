@@ -15,7 +15,8 @@
 #   -DryRun   only report what would happen (works without admin rights; changes nothing)
 #   -WithGpuBenchmark  also copy PyTorch (about 3 GB) so the GPU tab's "Test" button works from the installed copy.
 #                      Without it the rest of Argus is unaffected; only that stability test is unavailable.
-#   -PythonDir  the Python 3.12 install to copy (default: found where python.org's installer registered it)
+#   -PythonDir  the Python 3.12 to copy (default: the python folder next to this script, which the release ZIP
+#               brings; otherwise the one found where python.org's installer registered it)
 #   -Dest       where to install (default: %ProgramFiles%\Argus)
 # To remove Argus again: uninstall.ps1
 param(
@@ -26,6 +27,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 function Find-Python312 {
+    $bundled = Join-Path $PSScriptRoot 'python'                # the release ZIP brings its own
+    if (Test-Path -LiteralPath (Join-Path $bundled 'pythonw.exe')) { return $bundled }
     $usual = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
     if (Test-Path -LiteralPath (Join-Path $usual 'pythonw.exe')) { return $usual }
     foreach ($hive in 'HKCU:', 'HKLM:') {                       # installed for you, or for all users
@@ -37,6 +40,8 @@ function Find-Python312 {
 }
 if (-not $PythonDir) { $PythonDir = Find-Python312 }
 $src      = $PSScriptRoot
+$bundle   = Join-Path $src 'python'
+$bundled  = $PythonDir.TrimEnd('\') -ieq $bundle
 $appDest  = Join-Path $Dest 'app'
 $pyDest   = Join-Path $Dest 'python'
 $nextDir  = Join-Path $Dest 'next'
@@ -122,7 +127,7 @@ function Copy-Tree([string]$from, [string]$to, [string[]]$robocopyArgs) {
     if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE) copying $from. $untouched" }
 }
 # The app: code and icon only (not tests, git data, session history, scratch files).
-Copy-Tree $src $appNext @('/XD', '.git', '.github', 'docs', 'tests', '__pycache__', 'sessions', 'archive', 'backups', '.claude',
+Copy-Tree $src $appNext @('/XD', '.git', '.github', 'docs', 'tests', '__pycache__', 'sessions', 'archive', 'backups', '.claude', $bundle,
                           '/XF', '*.pyc', '*.jsonl', '*.log', 'cpu_cap_results.txt', 'export_public.py', '.gitignore', '*.md')
 # (A copy of this installer is not needed in the install, but harmless.)
 # Python: your install, as a private copy that only admins can change.
@@ -130,7 +135,7 @@ Copy-Tree $PythonDir $pyNext @('/XD', '__pycache__', 'Doc', 'include', 'libs', '
 # (Doc = documentation, include/libs = C headers and import libraries, Scripts = pip and friends; none are needed
 #  to run. Tcl/Tk stays: the GUI uses it. site-packages is built below with only what Argus needs.)
 $deps = @('customtkinter', 'pywin32', 'psutil', 'nvidia-ml-py', 'pillow', 'pystray')
-if (-not $WithGpuBenchmark -and (Test-Path -LiteralPath (Join-Path $pyDest 'Lib\site-packages\torch'))) {
+if (-not $WithGpuBenchmark -and -not $bundled -and (Test-Path -LiteralPath (Join-Path $pyDest 'Lib\site-packages\torch'))) {
     Say 'PyTorch is installed now, so the new copy gets it too.'
     $WithGpuBenchmark = $true
 }
@@ -140,7 +145,9 @@ $siteNext = Join-Path $pyNext 'Lib\site-packages'
 if ($DryRun) {
     Act "copy only these packages (and what they need) into $siteNext : $($deps -join ', ')"
 } else {
-    & (Join-Path $PythonDir 'python.exe') $pack $siteNext @deps
+    # The ZIP's Python must only read its own packages, never ones installed for this user.
+    $alone = @(); if ($bundled) { $alone = @('-I', '-B') }
+    & (Join-Path $PythonDir 'python.exe') @alone $pack $siteNext @deps
     if ($LASTEXITCODE -ne 0) { throw "Could not copy the Python packages. $untouched" }
     Say 'Copied.'
 }
@@ -151,6 +158,8 @@ if ($DryRun) {
     Act "check that ordinary users cannot write to $nextDir"
     Act "run $pyNext\python.exe -I and import customtkinter, win32api, win32event, win32security, pythoncom, win32com.client, psutil, pynvml, PIL, pystray and Argus's own modules"
 } else {
+    # Files from a downloaded ZIP carry Windows' 'from the internet' mark, which the copy keeps.
+    Get-ChildItem -LiteralPath $nextDir -Recurse -File -Force | Unblock-File
     Lock-Install
     $bad = @(Get-UserWritable @($Dest, $nextDir, $appNext, $pyNext, (Join-Path $appNext 'argus.pyw'), (Join-Path $pyNext 'pythonw.exe')))
     foreach ($d in (Get-ChildItem -LiteralPath $nextDir -Directory -Recurse -Force -ErrorAction SilentlyContinue)) {
@@ -245,6 +254,6 @@ if ($stale) {
     Write-Warning 'but you can repoint them to the installed argus.pyw to be tidy:'
     $stale | ForEach-Object { Write-Warning "  $_" }
 }
-if (-not $DryRun) { Say "`nThe old folder ($src) is now only your working copy: editing it no longer changes what runs as administrator." }
-Say 'To update the installed copy after changing code: quit Argus, then run this script again.'
+if (-not $DryRun) { Say "`nArgus now runs from $Dest. Keep $src if you want Uninstall.cmd at hand." }
+Say 'To update: quit Argus from its tray icon, get the newer version and run Install.cmd from it.'
 if (-not $DryRun) { Say 'Start it with: schtasks /run /tn Argus   (or log off and on)' }

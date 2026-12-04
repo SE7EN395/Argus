@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Easier install: each release has a ZIP that brings its own Python. Extract it and double-click `Install.cmd`;
+  `Uninstall.cmd` removes Argus
+
 ## 0.3.0
 
 - A short setup on first start: what Argus found, a fan style and a few everyday options. Settings has **Run setup again**

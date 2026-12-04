@@ -26,8 +26,6 @@ On any other PC Argus can only monitor.
 ## Requirements
 
 - Windows 11
-- Python 3.12 from [python.org](https://www.python.org/downloads/), with the `py` launcher (not the Microsoft
-  Store version)
 - Administrator rights
 
 Optional:
@@ -39,15 +37,16 @@ Optional:
 
 ## Install
 
-Download the code (`git clone`, or **Code > Download ZIP** and extract it). Open PowerShell in that folder and run:
+1. From the [latest release](https://github.com/SE7EN395/Argus/releases/latest), download
+   **`Argus-<version>-windows.zip`** (not "Source code").
+2. Right-click it, choose **Extract All**, and open the extracted `Argus` folder.
+3. Double-click **`Install.cmd`** and approve the administrator prompt.
 
-    py -3.12 -m pip install -r requirements.txt
-    powershell -ExecutionPolicy Bypass -File .\update.ps1
+The ZIP brings its own copy of Python, so you do not need to install anything first. Argus is copied to
+`C:\Program Files\Argus`, starts now and at every logon, and appears in the system tray and the Start menu.
 
-Windows asks for administrator approval. Argus is copied to `C:\Program Files\Argus`, starts now and at every
-logon, and appears in the system tray and the Start menu.
-
-If the installer cannot find Python, add `-PythonDir "<the folder that holds pythonw.exe>"` to the second command.
+The files are not signed, so Windows may warn you about a download from the internet. Only continue if you got the
+ZIP from this repository's releases page.
 
 On first start Argus shows what it found and asks a few everyday options. On a tested model it also asks for a
 fan style. You can skip the setup, or open it again with **Settings > Run setup again**.
@@ -56,17 +55,25 @@ fan style. You can skip the setup, or open it again with **Settings > Run setup 
 
 ## Update
 
-Quit Argus from its tray icon, get the new code, and run the two commands again.
+Quit Argus from its tray icon, download and extract the newer ZIP, and double-click its `Install.cmd`.
 
 ## Uninstall
 
-Quit Argus from its tray icon (this hands the fans back to the HP BIOS and restores your power settings), then run
-this in the code folder:
-
-    powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+Quit Argus from its tray icon (this hands the fans back to the HP BIOS and restores your power settings), then
+double-click **`Uninstall.cmd`** in the extracted folder. If you deleted the folder, download the ZIP again.
 
 Your settings, history and logs stay in `%APPDATA%\Argus`; delete that folder if you do not want them. A custom GPU
 curve you saved stays in your MSI Afterburner profiles.
+
+## From source
+
+With Python 3.12 from [python.org](https://www.python.org/downloads/) (with the `py` launcher, not the Microsoft
+Store version), get the code and run in its folder:
+
+    py -3.12 -m pip install -r requirements.txt
+    powershell -ExecutionPolicy Bypass -File .\update.ps1
+
+If the installer cannot find Python, add `-PythonDir "<the folder that holds pythonw.exe>"` to the second command.
 
 ## Problems and other models
 
@@ -81,4 +88,5 @@ Use it at your own risk. It is not affiliated with HP.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The release ZIP also holds Python and the packages in `requirements.txt`, each under its own
+license (in the ZIP's `python` folder).

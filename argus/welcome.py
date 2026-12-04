@@ -139,7 +139,7 @@ class WelcomeWindow(ctk.CTkToplevel):
                    "other folders, add them here or later on the Game tab.")
         ui.ghost_button(self.body, "Choose game folders…", self.app.on_game_folders, width=180
                         ).pack(anchor="w", pady=(8, 16))
-        self._text("Argus starts with Windows and waits in the system tray. To remove it, run uninstall.ps1 from "
+        self._text("Argus starts with Windows and waits in the system tray. To remove it, run Uninstall.cmd from "
                    "the folder you installed it from.")
 
     # ---- buttons -------------------------------------------------------------

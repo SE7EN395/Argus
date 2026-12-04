@@ -1,4 +1,4 @@
-# One command to ship your code changes to the installed (admin-only) copy of Argus.
+# Installs or updates the (admin-only) copy of Argus from this folder. Install.cmd runs it with a double-click.
 #
 #   .\update.ps1                      copy the current code to %ProgramFiles%\Argus and start Argus again
 #   .\update.ps1 -NoStart             update only; do not start Argus afterwards
@@ -45,9 +45,9 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'The update worked, but starting the task failed. Start it with: schtasks /run /tn Argus' }
         Write-Host 'Argus is starting (it opens in the tray).'
     }
-    Write-Host "`nUpdate finished."
+    Write-Host "`nFinished. Argus is installed."
 } catch {
-    Write-Host "`nUpdate FAILED: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "`nInstall FAILED: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host 'Read the message above before starting Argus: it says whether the installed copy changed.' -ForegroundColor Red
     $code = 1
 }
