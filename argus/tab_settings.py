@@ -2,6 +2,7 @@
 import logging
 
 import customtkinter as ctk
+from argus import diagnostics
 from argus import system_tools
 from argus import ui_widgets as ui
 from argus.app_paths import DATA_DIR, LOG_PATH
@@ -95,6 +96,14 @@ class SettingsTab:
         ui.ghost_button(diag, "Data folder", lambda: self._open_path(DATA_DIR), width=92).pack(side="right",
                                                                                               padx=(8, 0))
         ui.ghost_button(diag, "Open log", lambda: self._open_path(LOG_PATH), width=80).pack(side="right")
+        share = ctk.CTkFrame(body, fg_color="transparent")
+        share.pack(fill="x", pady=(8, 0))
+        ctk.CTkLabel(share, text="Reporting a problem or your laptop model? Copy a summary to paste into a GitHub "
+                                 "issue, and read it before you post it.",
+                     font=("Segoe UI", 11), text_color=MUTED, anchor="w", justify="left",
+                     wraplength=330).pack(side="left", fill="x", expand=True)
+        self.diag_btn = ui.ghost_button(share, "Copy diagnostics", self.on_copy_diagnostics, width=130)
+        self.diag_btn.pack(side="right", padx=(8, 0))
         found = "".join(f"{chr(10)}{part}: {what}" for part, what in self.features.summary(self.support))
         ctk.CTkLabel(body, text="Found on this PC" + found, text_color=DIM, font=("Segoe UI", 11),
                      justify="left").pack(anchor="w", pady=(10, 0))
@@ -121,6 +130,18 @@ class SettingsTab:
         self.settings["battery_refresh"] = bool(self.batt_hz_cb.get())
         self.ctrl.send("battery_refresh", self.settings["battery_refresh"])
         save_settings(self.settings)
+
+    def on_copy_diagnostics(self):
+        try:
+            text = diagnostics.report(self.support, self.features, self.ctrl.snapshot(), self.settings, LOG_PATH)
+            self.clipboard_clear()
+            self.clipboard_append(text)
+        except Exception:
+            log.exception("could not copy the diagnostics")
+            self._notify("Could not copy", "The diagnostics could not be put on the clipboard.")
+            return
+        self.diag_btn.configure(text="Copied")
+        self.after(2500, lambda: self.diag_btn.configure(text="Copy diagnostics"))
 
     def _open_path(self, path):
         try:

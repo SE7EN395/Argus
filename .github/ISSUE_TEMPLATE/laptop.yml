@@ -1,0 +1,39 @@
+name: My laptop model
+description: Tell us how Argus does on a Victus that has not been tested
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports from other models are very welcome, including "it only monitors". Allow Argus to control an
+        untested laptop only if you are willing to watch its temperatures.
+  - type: input
+    id: model
+    attributes:
+      label: Laptop model
+      placeholder: Victus 16-...
+    validations:
+      required: true
+  - type: dropdown
+    id: control
+    attributes:
+      label: Did you allow Argus to control it?
+      options:
+        - "No, monitoring only"
+        - "Yes, and the fans responded correctly"
+        - "Yes, but something was wrong"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What worked and what did not?
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >
+        In Argus, open the Settings tab, press "Copy diagnostics" and paste here. It leaves out your names and
+        folders, but this page is public, so read it before you post it.
+      render: text
+    validations:
+      required: true

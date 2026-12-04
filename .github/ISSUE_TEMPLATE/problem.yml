@@ -1,0 +1,26 @@
+name: Something is not working
+description: A bug, a crash, or fans or temperatures behaving badly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If your laptop is getting too hot, quit Argus from the tray first: that hands the fans back to the HP BIOS.
+        Do not report security problems here. Use "Report a vulnerability" on the Security tab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >
+        In Argus, open the Settings tab, press "Copy diagnostics" and paste here. It leaves out your names and
+        folders, but this page is public, so read it before you post it.
+      render: text
+    validations:
+      required: true

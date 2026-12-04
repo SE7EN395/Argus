@@ -58,6 +58,12 @@ this in the code folder:
 Your settings, history and logs stay in `%APPDATA%\Argus`; delete that folder if you do not want them. A custom GPU
 curve you saved stays in your MSI Afterburner profiles.
 
+## Problems and other models
+
+In Argus, open **Settings** and press **Copy diagnostics**, then paste it into a
+[new issue](https://github.com/SE7EN395/Argus/issues/new/choose). It leaves out your names and folders; read it
+before you post it. Reports from other Victus models are very welcome.
+
 ## Warning
 
 Argus runs as administrator and changes fan speeds, Windows power settings and, if you ask it to, GPU settings.

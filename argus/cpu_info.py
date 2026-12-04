@@ -16,6 +16,15 @@ def base_mhz():
     return (mhz + 50) // 100 * 100 if 800 <= mhz <= 7000 else 0
 
 
+def name():
+    """The processor's name as Windows reports it, or "" when it can't be read."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+            return str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
+    except OSError:
+        return ""
+
+
 def default_floor_mhz(base=None):
     """The lowest cap offered by default (the user can change it). `base` None = ask this CPU."""
     base = base_mhz() if base is None else base
