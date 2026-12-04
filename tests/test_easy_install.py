@@ -55,6 +55,20 @@ class Zip(unittest.TestCase):
         self.assertEqual([f for f in files if f.startswith(("tests/", "docs/", ".git"))
                           or f in ("AUDIT.md", "HANDOFF.md", "ROADMAP.md")], [])
 
+    def test_python_is_shipped_without_its_setup_program_and_tests(self):
+        source, target = scratch.folder("argus-py-"), os.path.join(scratch.folder("argus-py-"), "python")
+        for name in ("python.exe", "pythonw.exe", "python3.dll", "python-3.12.10-amd64.exe", "Lib/os.py",
+                     "Lib/test/test_os.py", "Lib/idlelib/idle.py", "Lib/unittest/test/keep.py",
+                     "Lib/venv/scripts/x.exe", "DLLs/x.pyd", "Doc/readme.txt"):
+            path = os.path.join(source, *name.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, "w").close()
+        build_release.copy_python(source, target)
+        copied = sorted(os.path.relpath(os.path.join(f, n), target).replace(os.sep, "/")
+                        for f, _, names in os.walk(target) for n in names)
+        self.assertEqual(copied, ["DLLs/x.pyd", "Lib/os.py", "Lib/unittest/test/keep.py", "python.exe",
+                                  "python3.dll", "pythonw.exe"])
+
     def test_the_double_click_files_run_the_scripts_and_say_so_when_not_extracted(self):
         for cmd, script in (("Install.cmd", "update.ps1"), ("Uninstall.cmd", "uninstall.ps1")):
             text = read(cmd)

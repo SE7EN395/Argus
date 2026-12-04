@@ -21,6 +21,8 @@ APP = ("argus.pyw", "argus.ico", "argus/*.py", "Install.cmd", "Uninstall.cmd", "
        "tools/pack_deps.py", "README.md", "CHANGELOG.md", "LICENSE", "SECURITY.md")
 # the same folders install_secure.ps1 leaves out; site-packages is rebuilt with only what Argus needs
 PYTHON_SKIP = {"__pycache__", "doc", "include", "libs", "site-packages", "scripts"}
+LIB_SKIP = {"test", "ensurepip", "idlelib"}       # Python's own tests, pip's installer and its editor
+PROGRAMS = {"python.exe", "pythonw.exe"}         # GitHub's Python folder also holds its own 27 MB setup program
 DEPS = ("customtkinter", "pywin32", "psutil", "nvidia-ml-py", "pillow", "pystray")
 CHECK = r"""
 import os, sys
@@ -51,8 +53,21 @@ def app_files(root=ROOT):
 
 
 def copy_python(source, target):
-    shutil.copytree(source, target, ignore=lambda folder, names:
-                    [n for n in names if n.lower() in PYTHON_SKIP and os.path.isdir(os.path.join(folder, n))])
+    source = os.path.abspath(source)
+
+    def left_out(folder, names):
+        at = os.path.normcase(os.path.relpath(folder, source))
+        skip = []
+        for n in names:
+            low = n.lower()
+            if os.path.isdir(os.path.join(folder, n)):
+                if low in PYTHON_SKIP or (at == "lib" and low in LIB_SKIP):
+                    skip.append(n)
+            elif at == "." and low.endswith(".exe") and low not in PROGRAMS:
+                skip.append(n)
+        return skip
+
+    shutil.copytree(source, target, ignore=left_out)
 
 
 def build(python_dir, out, root=ROOT):

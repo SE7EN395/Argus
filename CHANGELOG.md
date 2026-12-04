@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- The ZIP is much smaller: it no longer carries Python's own setup program or test files
+
 ## 0.4.0
 
 - Easier install: each release has a ZIP that brings its own Python. Extract it and double-click `Install.cmd`;
